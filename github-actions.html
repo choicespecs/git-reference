@@ -69,7 +69,7 @@
   <a aria-current="page" class="active" href="github-actions.html">GitHub Actions</a>
   <a href="github-apps.html">GitHub Apps</a>
   <a href="github-security.html">Permissions and security</a>
-  <a href="github-automation.html">Automation case study</a>
+  <a href="github-issue-bot.html">Museum issue bot</a>
 </nav>
 
 <main>
@@ -79,12 +79,12 @@
 <p class="lead">Trace an event through a runner, write a complete workflow and learn what the logs, summaries and artifacts tell you.</p>
 <p>A workflow is an automation recipe stored in <code>.github/workflows/</code>. An event starts a run. Each job gets a runner that executes its steps in order. A step can run a shell command or call a reusable action. A GitHub-hosted runner can do this while your laptop is asleep.</p>
 <h3>Lab · Publish a read-only run summary</h3>
-<p>In a practice repository, choose <b>Add file → Create new file</b>. Name it <code>.github/workflows/inspect.yml</code>. Commit the following to the default branch. Under <b>Actions → Inspect repository → Run workflow</b>, choose that branch and run it. No App registration, checkout or personal token is needed.</p>
+<p>Imagine a fictional animation studio tracking a short film in <code>paper-comet</code>. The crew wants to see how many branches exist before a screening. In a practice repository, choose <b>Add file → Create new file</b>. Name it <code>.github/workflows/inspect.yml</code>. Commit the following to the default branch. Under <b>Actions → Inspect repository → Run workflow</b>, choose that branch and run it. No App registration, checkout or personal token is needed.</p>
 <div class="code"><pre>name: Inspect repository
 on:
   workflow_dispatch:
   schedule:
-    - cron: '37 10 * * *'
+    - cron: '15 14 * * 5'
 
 permissions:
   contents: read
@@ -98,22 +98,23 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Count topics
-        id: topics
+      - name: Count branches
+        id: branches
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          count=$(gh api "repos/$GITHUB_REPOSITORY/topics" --jq '.names | length')
+          count=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/branches?per_page=100" | jq 'map(length) | add // 0')
           echo "count=$count" &gt;&gt; "$GITHUB_OUTPUT"
       - name: Write summary
         env:
-          COUNT: ${{ steps.topics.outputs.count }}
+          COUNT: ${{ steps.branches.outputs.count }}
         run: |
-          echo "This repository has $COUNT topics." &gt;&gt; "$GITHUB_STEP_SUMMARY"</pre></div>
-<p>Open the completed run summary. A project with three topics should say “This repository has 3 topics.” Add a topic through About and run it again. Remove the schedule block or disable the workflow when you finish practicing.</p>
+          echo "This repository has $COUNT branches." &gt;&gt; "$GITHUB_STEP_SUMMARY"</pre></div>
+<p>The API returns branches in pages. The command collects the pages and adds their lengths. Open the completed run summary. A project with three branches should say “This repository has 3 branches.” Create a branch for a storyboard revision and run it again. Remove the schedule block or disable the workflow when you finish practicing.</p>
 <h3>Read the YAML from top to bottom</h3>
 <div class="table-wrap"><table><thead><tr><th>Field</th><th>Meaning</th><th>Why it matters</th></tr></thead><tbody>
-<tr><td><code>on</code></td><td>Manual and scheduled triggers</td><td>The example checks daily at 10:37 UTC. The five cron fields are minute, hour, day of month, month and day of week.</td></tr>
+<tr><td><code>on</code></td><td>Manual and scheduled triggers</td><td>The example checks on Fridays at 14:15 UTC. The five cron fields are minute, hour, day of month, month and day of week.</td></tr>
 <tr><td><code>permissions</code></td><td>Access for the built-in job token</td><td>The example only reads. Metadata access is automatic.</td></tr>
 <tr><td><code>concurrency</code></td><td>Group overlapping runs</td><td>Keep the running inspection. A newer pending run may replace an older pending run.</td></tr>
 <tr><td><code>runs-on</code></td><td>Runner environment</td><td>The hosted Ubuntu image provides the GitHub CLI. Repository files require a checkout step if needed.</td></tr>
@@ -133,12 +134,12 @@ jobs:
   push:
     tags:
       - 'v*'</pre></div>
-<p>For centralized processing, a separate project can poll for a specific tag with <code>GET /repos/OWNER/REPO/git/ref/tags/NAME</code>. Record a processed request once and verify who authorized it. If the owner already selects projects through an App installation, a scheduled inventory check can discover them without a tag.</p>
+<p>For a screening build, tag the approved cut in the same repository as the workflow. Check that the run points to the intended commit before sharing the export.</p>
 <h3>Pass work between jobs</h3>
 <p>Jobs can run in parallel. Add <code>needs: inspect</code> to make a second job wait. Map a step output to a job output for small values. Transfer files between hosted runners with artifacts. Use a cache for reusable dependencies that the build can regenerate.</p>
 <p>In the run view, open the first failing step for its exit code. Download artifacts for retained files. A Markdown report committed to a private repository is easy to revisit, but deleting the file later leaves earlier versions in Git history.</p>
 <div class="note"><strong>Watch for a missing second run</strong>Most events created with the built-in GITHUB_TOKEN do not start another workflow. For example, a bot commit may not trigger a push deployment. A deploy job in the same workflow can depend on a successful build.</div>
-<details><summary>Why did a scheduled job run after I set enabled to false in JSON?</summary><p>GitHub reads the YAML trigger first. The running job can then load JSON and decide whether to do any work. Disable the workflow itself to stop the scheduled checks.</p></details>
+<details><summary>Why did the branch count change without a new commit?</summary><p>Creating a branch adds a reference. Several branches can point to one commit.</p></details>
 <h3>Explore the GitHub documentation</h3>
 <p><a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows">Events and filters</a> · <a href="https://docs.github.com/en/actions/concepts/security/github_token">Built-in token</a> · <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax">Workflow syntax</a></p>
 </section>

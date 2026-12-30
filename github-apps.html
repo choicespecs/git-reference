@@ -69,7 +69,7 @@
   <a href="github-actions.html">GitHub Actions</a>
   <a aria-current="page" class="active" href="github-apps.html">GitHub Apps</a>
   <a href="github-security.html">Permissions and security</a>
-  <a href="github-automation.html">Automation case study</a>
+  <a href="github-issue-bot.html">Museum issue bot</a>
 </nav>
 
 <main>
@@ -93,12 +93,12 @@
 <tr><td>Private key</td><td>Signs requests proving the App’s identity.</td><td>A protected secret available to the trusted token issuer.</td></tr>
 <tr><td>Webhook secret</td><td>Authenticates incoming webhook payloads.</td><td>The receiving service. It is separate from the signing key.</td></tr></tbody></table></div>
 <h3>What happens during authentication?</h3>
-<p>Consider a private reporting job reading <code>river-guide</code>. The App must already be installed for that repository. A trusted GitHub App library can perform this exchange.</p>
+<p>Imagine a fictional community radio station. Its studio display reads the program schedule from the README of <code>midnight-airwaves</code>. The App must already be installed for that repository. A trusted GitHub App library can perform this exchange.</p>
 <div class="table-wrap"><table><thead><tr><th>Step</th><th>Request or action</th><th>Result</th></tr></thead><tbody>
 <tr><td>1 · Sign</td><td>Create a short-lived JSON Web Token (JWT) signed with the App private key using RS256.</td><td>The JWT identifies the App. Its expiration must be at most ten minutes into the future.</td></tr>
-<tr><td>2 · Find</td><td><code>GET /repos/OWNER/river-guide/installation</code> using the JWT.</td><td>The installation ID for that project, if accessible.</td></tr>
+<tr><td>2 · Find</td><td><code>GET /repos/OWNER/midnight-airwaves/installation</code> using the JWT.</td><td>The installation ID for that project, if accessible.</td></tr>
 <tr><td>3 · Narrow</td><td><code>POST /app/installations/ID/access_tokens</code> with the JWT and a limited request body.</td><td>An installation token scoped to the requested subset. Typical installation tokens expire after one hour.</td></tr>
-<tr><td>4 · Use</td><td><code>GET /repos/OWNER/river-guide/readme</code> with the installation token.</td><td>The README response for that project.</td></tr>
+<tr><td>4 · Use</td><td><code>GET /repos/OWNER/midnight-airwaves/readme</code> with the installation token.</td><td>The README response for that project.</td></tr>
 <tr><td>5 · Clean up</td><td><code>DELETE /installation/token</code> authenticated with that token.</td><td>Revokes this token. The installation stays authorized.</td></tr></tbody></table></div>
 <p>Example JSON body for step 3. Replace 12345 with the target repository ID. Omitting repositories or permissions can give the token the full corresponding installation scope.</p>
 <div class="code"><pre>{
@@ -109,7 +109,7 @@
 }</pre></div>
 <div class="note"><strong>Why the key matters</strong>An installation token can expire while the App remains installed. Anyone holding the private key may be able to request another token. Remove a project from the installation when access is no longer needed. For a suspected key leak, suspend access, revoke exposed credentials and review activity.</div>
 <h3>Webhooks or polling?</h3>
-<p>Polling asks GitHub for current state on a timer. A webhook delivers an event to your HTTPS receiver. For example, <code>installation_repositories</code> reports selection changes. Verify the signature over the original body with the webhook secret, deduplicate deliveries and recheck current authorization before acting. A daily poll is simpler when a delay is acceptable.</p>
+<p>Polling asks GitHub for current state on a timer. A webhook delivers an event to your HTTPS receiver. For example, <code>installation_repositories</code> reports selection changes. Verify the signature over the original body with the webhook secret, deduplicate deliveries and recheck current authorization before acting. A display that refreshes each hour could simply poll for a new schedule.</p>
 <details><summary>Can a signed tag give an App admin rights?</summary><p>No. A verified signature can help a program decide whether to act. GitHub separately checks the installation and token on each protected API request.</p></details>
 <h3>Explore the GitHub documentation</h3>
 <p><a href="https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app">Installation tokens</a> · <a href="https://docs.github.com/en/apps/using-github-apps/reviewing-and-modifying-installed-github-apps">Installed Apps</a> · <a href="https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries">Webhook verification</a></p>

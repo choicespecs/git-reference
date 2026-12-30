@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Museum issue bot — Git Reference</title>
+<meta name="description" content="Follow a museum repair ticket from an issue webhook to a single helpful reply, even if GitHub delivers the event twice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Toggle navigation">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+  <a class="brand" href="index.html">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#e5532d"/><circle cx="11" cy="9" r="3" fill="#fff"/><circle cx="11" cy="23" r="3" fill="#fff"/><circle cx="22" cy="14" r="3" fill="#fff"/><path d="M11 12v8M22 17c0 4-5 4-8.5 5" stroke="#fff" stroke-width="2" fill="none"/></svg>
+    <span>Git Reference</span>
+  </a>
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="search" type="search" placeholder="Search commands… (e.g. rebase, undo, stash)" autocomplete="off">
+    <kbd>/</kbd>
+  </div>
+  <div class="spacer"></div>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle theme">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
+</header>
+
+<div class="layout" id="top">
+<nav class="side" id="nav">
+  <h4>Foundations</h4>
+  <a href="mental-model.html">Mental model</a>
+  <a href="setup.html">Setup &amp; config</a>
+  <a href="starting.html">Starting a repo</a>
+  <h4>Everyday</h4>
+  <a href="snapshots.html">Staging &amp; committing</a>
+  <a href="inspecting.html">Inspecting history</a>
+  <a href="branching.html">Branching</a>
+  <a href="merging.html">Merging &amp; rebasing</a>
+  <a href="remotes.html">Remotes &amp; collaboration</a>
+  <h4>Recovery</h4>
+  <a href="undoing.html">Undoing things</a>
+  <a href="stash.html">Stashing</a>
+  <a href="reflog.html">Reflog: the safety net</a>
+  <h4>Power tools</h4>
+  <a href="rewriting.html">Rewriting history</a>
+  <a href="cherry.html">Cherry-pick &amp; patches</a>
+  <a href="bisect.html">Bisect</a>
+  <a href="worktree.html">Worktrees</a>
+  <a href="tags.html">Tags &amp; releases</a>
+  <a href="submodules.html">Submodules &amp; sparse</a>
+  <a href="hooks.html">Hooks</a>
+  <h4>Troubleshooting</h4>
+  <a href="troubleshooting.html">Common problems</a>
+  <a href="debugging.html">Debugging Git itself</a>
+  <h4>Reference</h4>
+  <a href="ignore.html">.gitignore</a>
+  <a href="refs.html">Revision syntax</a>
+  <a href="workflows.html">Workflows</a>
+  <a href="cheatsheet.html">Cheat sheet</a>
+  <h4>GitHub</h4>
+  <a href="github.html">GitHub essentials</a>
+  <a href="github-actions.html">GitHub Actions</a>
+  <a href="github-apps.html">GitHub Apps</a>
+  <a href="github-security.html">Permissions and security</a>
+  <a aria-current="page" class="active" href="github-issue-bot.html">Museum issue bot</a>
+</nav>
+
+<main>
+<div class="crumbs"><a href="index.html">Git Reference</a> / <a href="index.html#github-guides">GitHub</a> / Museum issue bot</div>
+<section id="github-issue-bot" class="github-lesson">
+<h2><span class="num">29</span>Museum issue bot</h2>
+<p class="lead">Follow a museum repair ticket from an issue webhook to a single helpful reply, even if GitHub delivers the event twice.</p>
+<p>The fictional Clockwork Gallery runs a hands-on science museum. A floor attendant opens issue 42 in <code>clockwork-gallery</code> because a model lighthouse has stopped turning. The technician needs the exhibit number and a description of the fault.</p>
+<h3>What should the visitor see?</h3>
+<div class="grid">
+<div class="card"><h3>Floor attendant · issue 42</h3><p>The model lighthouse is stuck. The lamp still lights up, but the tower no longer rotates.</p></div>
+<div class="card"><h3>Repair desk bot · reply</h3><p>Thanks for the report. Please add the exhibit number and the last time you saw it working. A technician will follow up here.</p></div>
+</div>
+<h3>One event, one reply</h3>
+<p>Install one GitHub App on the museum project, grant Issues write and subscribe to the Issues webhook. Configure an HTTPS receiver and a webhook secret. The receiver checks deliveries and queues work. A worker posts a fixed question. The technician decides how to repair the exhibit.</p>
+<div class="note"><strong>When would Actions be enough?</strong>For a single project, an Actions workflow triggered by <code>issues</code> with <code>types: [opened]</code> could use a repository token with <code>issues: write</code>. A hosted App makes sense if an existing museum ticket service needs to receive the events directly.</div>
+<h3>Read a sample delivery</h3>
+<p>This fictional payload contains only the fields needed for the lesson. GitHub sends the event name in <code>X-GitHub-Event</code> and the delivery identifier in <code>X-GitHub-Delivery</code>.</p>
+<div class="code"><pre>{
+  "action": "opened",
+  "installation": {"id": 714},
+  "repository": {"id": 812, "full_name": "museum-example/clockwork-gallery"},
+  "issue": {"number": 42, "title": "Model lighthouse is stuck"}
+}</pre></div>
+<div class="table-wrap"><table><thead><tr><th>Stage</th><th>Decision</th><th>Reason</th></tr></thead><tbody>
+<tr><td>Receive</td><td>Verify the raw body against the webhook signature before parsing.</td><td>Only process authenticated deliveries.</td></tr>
+<tr><td>Filter</td><td>Accept the Issues event with action <code>opened</code>.</td><td>Edits, closures and comments should never create a greeting.</td></tr>
+<tr><td>Queue</td><td>Save the delivery ID and enqueue a unique job for repository 812, issue 42, greeting version 1. Acknowledge after durable acceptance.</td><td>The receiver can respond quickly while the worker runs.</td></tr>
+<tr><td>Authorize</td><td>Use installation 714 to request an Issues write token limited to repository 812.</td><td>The installation ID identifies the grant. The repository ID identifies the destination.</td></tr>
+<tr><td>Reply</td><td>Check for an existing reply from this bot, then post the fixed message.</td><td>Avoid repeating the question if an earlier request succeeded.</td></tr>
+<tr><td>Confirm</td><td>Save the returned comment ID and mark the job complete.</td><td>A later delivery can reuse the completed result.</td></tr>
+</tbody></table></div>
+<h3>Trace the API request</h3>
+<p>The worker uses the issue number in the URL. The example omits authentication headers. Never interpolate the issue title or body into a shell command.</p>
+<div class="code"><pre>POST /repos/museum-example/clockwork-gallery/issues/42/comments
+
+{
+  "body": "Thanks for the report. Please add the exhibit number and the last time you saw it working. A technician will follow up here."
+}</pre></div>
+<p>A successful creation returns HTTP 201 and a comment object. If the connection drops after the server accepts the comment, check the thread for the bot’s own reply before retrying. A matching message from another user does not prove the bot replied.</p>
+<h3>Test a redelivery</h3>
+<div class="code"><pre>Delivery A   issues.opened   issue 42   queued
+Worker       issue 42        HTTP 201   comment 905 saved
+Delivery A   issues.opened   issue 42   duplicate ignored
+Delivery B   issues.edited   issue 42   skipped
+Delivery C   issues.opened   issue 43   queued</pre></div>
+<p>Try changing the Issues permission in the <a href="github-security.html">permission simulator</a>. A valid webhook can arrive even when the worker lacks permission to reply. Check both delivery history and the worker’s result.</p>
+<h3>Estimate API usage</h3>
+<p>If 12 new tickets each require one comments lookup and one reply, budget 24 requests for those operations. Extra pages, retries and authentication can add work. Inspect <code>x-ratelimit-remaining</code> and <code>x-ratelimit-reset</code>. Honor <code>retry-after</code> when present.</p>
+<h3>Troubleshoot the bot</h3>
+<div class="table-wrap"><table><thead><tr><th>Symptom</th><th>First check</th><th>Next step</th></tr></thead><tbody>
+<tr><td>No ticket received</td><td>Check recent webhook deliveries.</td><td>Confirm the event subscription and receiver URL.</td></tr>
+<tr><td>401 Unauthorized</td><td>Token expiry or incorrect credential type</td><td>Check the App ID, clock and signing configuration. Never log the key.</td></tr>
+<tr><td>403 Forbidden</td><td>Endpoint permissions, policy and rate-limit headers</td><td>Inspect the grant and remaining budget before retrying.</td></tr>
+<tr><td>404 Not Found</td><td>Repository spelling, visibility and installation membership</td><td>Check access before concluding that the resource was deleted.</td></tr>
+<tr><td>422 Unprocessable Entity</td><td>Request body and endpoint validation</td><td>Check required fields, accepted values and repository eligibility.</td></tr>
+<tr><td>Two greetings</td><td>Look for retries or concurrent workers.</td><td>Use one durable job per repository, issue and greeting version.</td></tr></tbody></table></div>
+<details><summary>Why include the repository ID if the ticket already has a number?</summary><p>Every repository can have an issue 42. The pair identifies the correct thread even when two museum projects use the same number.</p></details>
+<h3>Explore the GitHub documentation</h3>
+<p><a href="https://docs.github.com/en/rest/issues/comments#create-an-issue-comment">Issue comments API</a> · <a href="https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api">API limits</a> · <a href="https://docs.github.com/en/rest/apps/installations">App installations</a></p>
+</section>
+<nav class="pager" aria-label="Previous and next"><a class="prev" href="github-security.html"><small>← Previous</small>Permissions and security</a><a class="next" href="index.html"><small>Next →</small>All topics</a></nav>
+  <footer>
+    Built as a learning reference. Official docs: <a href="https://git-scm.com/docs">git-scm.com/docs</a> · Free book: <a href="https://git-scm.com/book">Pro Git</a> · Run <code>git help &lt;command&gt;</code> for any command.
+  </footer>
+</main>
+</div>
+
+<script src="assets/site.js"></script>
+<script src="assets/search-index.js"></script>
+<script src="assets/search.js"></script>
+</body>
+</html>

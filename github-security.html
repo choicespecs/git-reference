@@ -69,7 +69,7 @@
   <a href="github-actions.html">GitHub Actions</a>
   <a href="github-apps.html">GitHub Apps</a>
   <a aria-current="page" class="active" href="github-security.html">Permissions and security</a>
-  <a href="github-automation.html">Automation case study</a>
+  <a href="github-issue-bot.html">Museum issue bot</a>
 </nav>
 
 <main>
@@ -78,24 +78,24 @@
 <h2><span class="num">28</span>Permissions and security</h2>
 <p class="lead">Separate account security, repository rules and workflow permissions. Test access decisions without touching a real repository.</p>
 <p>A public project lets visitors read its published files. Changing its settings requires a separate grant. Think through three questions before running an automation. Which identity is calling? Which repository can it reach? Which operation does the token allow?</p>
-<h3>Try it · Can this App assign a topic?</h3>
-<p>Change the assumptions below. This local simulation models a standard installation token and an onboarding workflow that only fills empty topic lists. It makes no network requests.</p>
-<fieldset class="access-lab"><legend>Practice project · river-guide</legend>
+<h3>Try it · Can this App reply to a repair ticket?</h3>
+<p>Change the assumptions below. This local simulation models a fictional museum’s repair desk. A GitHub App posts a reply to each new issue once. It makes no network requests.</p>
+<fieldset class="access-lab"><legend>Practice project · clockwork-gallery</legend>
 <label><input type="checkbox" id="selected" checked> App installed on this project</label>
-<label><input type="checkbox" id="granted" checked> Installation grants Administration write</label>
-<label><input type="checkbox" id="requested"> Request Administration write for this project</label>
+<label><input type="checkbox" id="granted" checked> Installation grants Issues write</label>
+<label><input type="checkbox" id="requested"> Request Issues write for this project</label>
 <label><input type="checkbox" id="preview" checked> Workflow in dry-run mode</label>
-<label><input type="checkbox" id="existing"> Project already has topics</label>
+<label><input type="checkbox" id="existing"> Bot already replied to this issue</label>
 <output id="decision" aria-live="polite"></output>
 <button type="button" id="reset-lab">Reset example</button></fieldset>
 <script src="assets/access-lab.js" defer></script>
 <p>First request write access while leaving dry run enabled. Then disable dry run and remove the project from the installation. Notice which decision GitHub enforces and which depends on your code.</p>
 <h3>Permissions depend on the endpoint</h3>
 <div class="table-wrap"><table><thead><tr><th>Task</th><th>Required repository permission for an App</th><th>Design decision</th></tr></thead><tbody>
-<tr><td>List topics</td><td>Metadata read</td><td>Discovery can stay read-only.</td></tr>
+<tr><td>Read an issue</td><td>Issues read</td><td>Look up a repair ticket by number.</td></tr>
 <tr><td>Read README or a Git reference</td><td>Contents read</td><td>Treat text as data. Never run scripts from a scanned repository.</td></tr>
-<tr><td>Replace repository topics</td><td>Administration write</td><td>This permission also permits other sensitive operations. Start with one selected repository.</td></tr>
-<tr><td>Commit report files</td><td>Contents write on the report repository</td><td>Use its own job token. Keep it separate from the project reader.</td></tr></tbody></table></div>
+<tr><td>Post an issue comment</td><td>Issues write</td><td>The museum bot can request a display number without editing the exhibits website.</td></tr>
+<tr><td>Update a showtimes file</td><td>Contents write</td><td>Keep file editing out of the ticket bot.</td></tr></tbody></table></div>
 <h3>Protect work on the default branch</h3>
 <p>In <b>Settings → Rules → Rulesets</b>, review what applies to the default branch. For a public practice repository, consider blocking deletions and force pushes. Require checks only after confirming their names and triggers. A solo maintainer who requires another reviewer may be unable to merge. Check plan eligibility before assuming identical controls in private repositories.</p>
 <p>In <b>Settings → Actions → General</b>, review default workflow permissions, allowed actions and approvals for fork contributions. A pull request proposes a change. Running its code with a powerful credential is a separate risk. Keep untrusted tests in an unprivileged job. Avoid checking out untrusted pull request code under <code>pull_request_target</code>.</p>
@@ -115,9 +115,9 @@
 <div class="note"><strong>Keep reports private</strong>Store credentials under Settings → Secrets and variables → Actions. Use variables for ordinary configuration. Pass secrets only to the steps that require them. Avoid printing environment dumps or raw API responses. Public site files and robots.txt cannot enforce access control.</div>
 <details><summary>Is a workflow dry run a security boundary?</summary><p>No. It is a behavior implemented by the program. A read-only token gives independent enforcement for that request. A compromised signing key may still mint tokens up to the installation’s grants.</p></details>
 <h3>Explore the GitHub documentation</h3>
-<p><a href="https://docs.github.com/en/actions/reference/security/secure-use">Secure use of Actions</a> · <a href="https://docs.github.com/en/rest/repos/repos#replace-all-repository-topics">Repository API permissions</a> · <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets">Rulesets</a></p>
+<p><a href="https://docs.github.com/en/actions/reference/security/secure-use">Secure use of Actions</a> · <a href="https://docs.github.com/en/rest/issues/comments#create-an-issue-comment">Issue comment permissions</a> · <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets">Rulesets</a></p>
 </section>
-<nav class="pager" aria-label="Previous and next"><a class="prev" href="github-apps.html"><small>← Previous</small>GitHub Apps</a><a class="next" href="github-automation.html"><small>Next →</small>Automation case study</a></nav>
+<nav class="pager" aria-label="Previous and next"><a class="prev" href="github-apps.html"><small>← Previous</small>GitHub Apps</a><a class="next" href="github-issue-bot.html"><small>Next →</small>Museum issue bot</a></nav>
   <footer>
     Built as a learning reference. Official docs: <a href="https://git-scm.com/docs">git-scm.com/docs</a> · Free book: <a href="https://git-scm.com/book">Pro Git</a> · Run <code>git help &lt;command&gt;</code> for any command.
   </footer>
