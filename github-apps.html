@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub Apps — Git Reference</title>
+<meta name="description" content="Learn who an automation acts as, how installation access works and why a short-lived token still needs a protected key.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Toggle navigation">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+  <a class="brand" href="index.html">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#e5532d"/><circle cx="11" cy="9" r="3" fill="#fff"/><circle cx="11" cy="23" r="3" fill="#fff"/><circle cx="22" cy="14" r="3" fill="#fff"/><path d="M11 12v8M22 17c0 4-5 4-8.5 5" stroke="#fff" stroke-width="2" fill="none"/></svg>
+    <span>Git Reference</span>
+  </a>
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="search" type="search" placeholder="Search commands… (e.g. rebase, undo, stash)" autocomplete="off">
+    <kbd>/</kbd>
+  </div>
+  <div class="spacer"></div>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle theme">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
+</header>
+
+<div class="layout" id="top">
+<nav class="side" id="nav">
+  <h4>Foundations</h4>
+  <a href="mental-model.html">Mental model</a>
+  <a href="setup.html">Setup &amp; config</a>
+  <a href="starting.html">Starting a repo</a>
+  <h4>Everyday</h4>
+  <a href="snapshots.html">Staging &amp; committing</a>
+  <a href="inspecting.html">Inspecting history</a>
+  <a href="branching.html">Branching</a>
+  <a href="merging.html">Merging &amp; rebasing</a>
+  <a href="remotes.html">Remotes &amp; collaboration</a>
+  <h4>Recovery</h4>
+  <a href="undoing.html">Undoing things</a>
+  <a href="stash.html">Stashing</a>
+  <a href="reflog.html">Reflog: the safety net</a>
+  <h4>Power tools</h4>
+  <a href="rewriting.html">Rewriting history</a>
+  <a href="cherry.html">Cherry-pick &amp; patches</a>
+  <a href="bisect.html">Bisect</a>
+  <a href="worktree.html">Worktrees</a>
+  <a href="tags.html">Tags &amp; releases</a>
+  <a href="submodules.html">Submodules &amp; sparse</a>
+  <a href="hooks.html">Hooks</a>
+  <h4>Troubleshooting</h4>
+  <a href="troubleshooting.html">Common problems</a>
+  <a href="debugging.html">Debugging Git itself</a>
+  <h4>Reference</h4>
+  <a href="ignore.html">.gitignore</a>
+  <a href="refs.html">Revision syntax</a>
+  <a href="workflows.html">Workflows</a>
+  <a href="cheatsheet.html">Cheat sheet</a>
+  <h4>GitHub</h4>
+  <a href="github.html">GitHub essentials</a>
+  <a href="github-actions.html">GitHub Actions</a>
+  <a aria-current="page" class="active" href="github-apps.html">GitHub Apps</a>
+  <a href="github-security.html">Permissions and security</a>
+  <a href="github-automation.html">Automation case study</a>
+</nav>
+
+<main>
+<div class="crumbs"><a href="index.html">Git Reference</a> / <a href="index.html#github-guides">GitHub</a> / GitHub Apps</div>
+<section id="github-apps" class="github-lesson">
+<h2><span class="num">27</span>GitHub Apps</h2>
+<p class="lead">Learn who an automation acts as, how installation access works and why a short-lived token still needs a protected key.</p>
+<p>A GitHub App is an identity you register. You write the program that uses it. GitHub Actions can run that program on a schedule, or a server can respond to webhook deliveries. Registering an App alone does not run any code.</p>
+<h3>Choose an identity</h3>
+<div class="table-wrap"><table><thead><tr><th>Identity</th><th>Who authorizes it?</th><th>Typical use</th></tr></thead><tbody>
+<tr><td><code>GITHUB_TOKEN</code></td><td>GitHub issues it for a workflow job in its repository.</td><td>Read project metadata or publish a report back to that repository.</td></tr>
+<tr><td>Personal access token (PAT)</td><td>A person grants access under their account.</td><td>An individual script or CLI integration. Prefer a narrow scope and expiry.</td></tr>
+<tr><td>GitHub App installation token</td><td>An account owner approves an installation and its access.</td><td>A service that manages a defined set of projects without relying on a personal login.</td></tr>
+<tr><td>GitHub App user token</td><td>A user authorizes an App to act on their behalf.</td><td>Interactive operations within both the user’s and the App’s permissions.</td></tr></tbody></table></div>
+<h3>Register once, install separately</h3>
+<p>Open your profile menu and go to <b>Settings → Developer settings → GitHub Apps → New GitHub App</b>. Pick a unique name and a homepage URL. For a scheduled reader, disable webhook delivery, choose private visibility and request only the permissions you need. Start with metadata and add Contents read if you need README files.</p>
+<p>Under the App’s settings, choose <b>Install App</b>, select the account, then <b>Only select repositories</b>. Start with one practice project. To change the selection later, open account <b>Settings → Applications → Installed GitHub Apps → Configure</b>. Repository selection and the App’s permission list are separate controls.</p>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>What it represents</th><th>Where it belongs</th></tr></thead><tbody>
+<tr><td>App ID or client ID</td><td>Identifies the registration. Use the identifier expected by your library.</td><td>A variable such as <code>APP_CLIENT_ID</code>.</td></tr>
+<tr><td>Installation ID</td><td>One account’s installation of the App.</td><td>Look it up for the target account. This is distinct from a repository ID.</td></tr>
+<tr><td>Private key</td><td>Signs requests proving the App’s identity.</td><td>A protected secret available to the trusted token issuer.</td></tr>
+<tr><td>Webhook secret</td><td>Authenticates incoming webhook payloads.</td><td>The receiving service. It is separate from the signing key.</td></tr></tbody></table></div>
+<h3>What happens during authentication?</h3>
+<p>Consider a private reporting job reading <code>river-guide</code>. The App must already be installed for that repository. A trusted GitHub App library can perform this exchange.</p>
+<div class="table-wrap"><table><thead><tr><th>Step</th><th>Request or action</th><th>Result</th></tr></thead><tbody>
+<tr><td>1 · Sign</td><td>Create a short-lived JSON Web Token (JWT) signed with the App private key using RS256.</td><td>The JWT identifies the App. Its expiration must be at most ten minutes into the future.</td></tr>
+<tr><td>2 · Find</td><td><code>GET /repos/OWNER/river-guide/installation</code> using the JWT.</td><td>The installation ID for that project, if accessible.</td></tr>
+<tr><td>3 · Narrow</td><td><code>POST /app/installations/ID/access_tokens</code> with the JWT and a limited request body.</td><td>An installation token scoped to the requested subset. Typical installation tokens expire after one hour.</td></tr>
+<tr><td>4 · Use</td><td><code>GET /repos/OWNER/river-guide/readme</code> with the installation token.</td><td>The README response for that project.</td></tr>
+<tr><td>5 · Clean up</td><td><code>DELETE /installation/token</code> authenticated with that token.</td><td>Revokes this token. The installation stays authorized.</td></tr></tbody></table></div>
+<p>Example JSON body for step 3. Replace 12345 with the target repository ID. Omitting repositories or permissions can give the token the full corresponding installation scope.</p>
+<div class="code"><pre>{
+  "repository_ids": [12345],
+  "permissions": {
+    "contents": "read"
+  }
+}</pre></div>
+<div class="note"><strong>Why the key matters</strong>An installation token can expire while the App remains installed. Anyone holding the private key may be able to request another token. Remove a project from the installation when access is no longer needed. For a suspected key leak, suspend access, revoke exposed credentials and review activity.</div>
+<h3>Webhooks or polling?</h3>
+<p>Polling asks GitHub for current state on a timer. A webhook delivers an event to your HTTPS receiver. For example, <code>installation_repositories</code> reports selection changes. Verify the signature over the original body with the webhook secret, deduplicate deliveries and recheck current authorization before acting. A daily poll is simpler when a delay is acceptable.</p>
+<details><summary>Can a signed tag give an App admin rights?</summary><p>No. A verified signature can help a program decide whether to act. GitHub separately checks the installation and token on each protected API request.</p></details>
+<h3>Explore the GitHub documentation</h3>
+<p><a href="https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app">Installation tokens</a> · <a href="https://docs.github.com/en/apps/using-github-apps/reviewing-and-modifying-installed-github-apps">Installed Apps</a> · <a href="https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries">Webhook verification</a></p>
+</section>
+<nav class="pager" aria-label="Previous and next"><a class="prev" href="github-actions.html"><small>← Previous</small>GitHub Actions</a><a class="next" href="github-security.html"><small>Next →</small>Permissions and security</a></nav>
+  <footer>
+    Built as a learning reference. Official docs: <a href="https://git-scm.com/docs">git-scm.com/docs</a> · Free book: <a href="https://git-scm.com/book">Pro Git</a> · Run <code>git help &lt;command&gt;</code> for any command.
+  </footer>
+</main>
+</div>
+
+<script src="assets/site.js"></script>
+<script src="assets/search-index.js"></script>
+<script src="assets/search.js"></script>
+</body>
+</html>

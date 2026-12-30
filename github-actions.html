@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub Actions — Git Reference</title>
+<meta name="description" content="Trace an event through a runner, write a complete workflow and learn what the logs, summaries and artifacts tell you.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Toggle navigation">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+  <a class="brand" href="index.html">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#e5532d"/><circle cx="11" cy="9" r="3" fill="#fff"/><circle cx="11" cy="23" r="3" fill="#fff"/><circle cx="22" cy="14" r="3" fill="#fff"/><path d="M11 12v8M22 17c0 4-5 4-8.5 5" stroke="#fff" stroke-width="2" fill="none"/></svg>
+    <span>Git Reference</span>
+  </a>
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="search" type="search" placeholder="Search commands… (e.g. rebase, undo, stash)" autocomplete="off">
+    <kbd>/</kbd>
+  </div>
+  <div class="spacer"></div>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle theme">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
+</header>
+
+<div class="layout" id="top">
+<nav class="side" id="nav">
+  <h4>Foundations</h4>
+  <a href="mental-model.html">Mental model</a>
+  <a href="setup.html">Setup &amp; config</a>
+  <a href="starting.html">Starting a repo</a>
+  <h4>Everyday</h4>
+  <a href="snapshots.html">Staging &amp; committing</a>
+  <a href="inspecting.html">Inspecting history</a>
+  <a href="branching.html">Branching</a>
+  <a href="merging.html">Merging &amp; rebasing</a>
+  <a href="remotes.html">Remotes &amp; collaboration</a>
+  <h4>Recovery</h4>
+  <a href="undoing.html">Undoing things</a>
+  <a href="stash.html">Stashing</a>
+  <a href="reflog.html">Reflog: the safety net</a>
+  <h4>Power tools</h4>
+  <a href="rewriting.html">Rewriting history</a>
+  <a href="cherry.html">Cherry-pick &amp; patches</a>
+  <a href="bisect.html">Bisect</a>
+  <a href="worktree.html">Worktrees</a>
+  <a href="tags.html">Tags &amp; releases</a>
+  <a href="submodules.html">Submodules &amp; sparse</a>
+  <a href="hooks.html">Hooks</a>
+  <h4>Troubleshooting</h4>
+  <a href="troubleshooting.html">Common problems</a>
+  <a href="debugging.html">Debugging Git itself</a>
+  <h4>Reference</h4>
+  <a href="ignore.html">.gitignore</a>
+  <a href="refs.html">Revision syntax</a>
+  <a href="workflows.html">Workflows</a>
+  <a href="cheatsheet.html">Cheat sheet</a>
+  <h4>GitHub</h4>
+  <a href="github.html">GitHub essentials</a>
+  <a aria-current="page" class="active" href="github-actions.html">GitHub Actions</a>
+  <a href="github-apps.html">GitHub Apps</a>
+  <a href="github-security.html">Permissions and security</a>
+  <a href="github-automation.html">Automation case study</a>
+</nav>
+
+<main>
+<div class="crumbs"><a href="index.html">Git Reference</a> / <a href="index.html#github-guides">GitHub</a> / GitHub Actions</div>
+<section id="github-actions" class="github-lesson">
+<h2><span class="num">26</span>GitHub Actions</h2>
+<p class="lead">Trace an event through a runner, write a complete workflow and learn what the logs, summaries and artifacts tell you.</p>
+<p>A workflow is an automation recipe stored in <code>.github/workflows/</code>. An event starts a run. Each job gets a runner that executes its steps in order. A step can run a shell command or call a reusable action. A GitHub-hosted runner can do this while your laptop is asleep.</p>
+<h3>Lab · Publish a read-only run summary</h3>
+<p>In a practice repository, choose <b>Add file → Create new file</b>. Name it <code>.github/workflows/inspect.yml</code>. Commit the following to the default branch. Under <b>Actions → Inspect repository → Run workflow</b>, choose that branch and run it. No App registration, checkout or personal token is needed.</p>
+<div class="code"><pre>name: Inspect repository
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 10 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: inspect-repository
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Count topics
+        id: topics
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          count=$(gh api "repos/$GITHUB_REPOSITORY/topics" --jq '.names | length')
+          echo "count=$count" &gt;&gt; "$GITHUB_OUTPUT"
+      - name: Write summary
+        env:
+          COUNT: ${{ steps.topics.outputs.count }}
+        run: |
+          echo "This repository has $COUNT topics." &gt;&gt; "$GITHUB_STEP_SUMMARY"</pre></div>
+<p>Open the completed run summary. A project with three topics should say “This repository has 3 topics.” Add a topic through About and run it again. Remove the schedule block or disable the workflow when you finish practicing.</p>
+<h3>Read the YAML from top to bottom</h3>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Meaning</th><th>Why it matters</th></tr></thead><tbody>
+<tr><td><code>on</code></td><td>Manual and scheduled triggers</td><td>The example checks daily at 10:37 UTC. The five cron fields are minute, hour, day of month, month and day of week.</td></tr>
+<tr><td><code>permissions</code></td><td>Access for the built-in job token</td><td>The example only reads. Metadata access is automatic.</td></tr>
+<tr><td><code>concurrency</code></td><td>Group overlapping runs</td><td>Keep the running inspection. A newer pending run may replace an older pending run.</td></tr>
+<tr><td><code>runs-on</code></td><td>Runner environment</td><td>The hosted Ubuntu image provides the GitHub CLI. Repository files require a checkout step if needed.</td></tr>
+<tr><td><code>env</code></td><td>Environment for a step</td><td>Only the API step maps the job token to <code>GH_TOKEN</code>.</td></tr>
+<tr><td><code>id</code> and <code>GITHUB_OUTPUT</code></td><td>Name a step and expose a result</td><td>The next step reads the count using the step ID.</td></tr>
+<tr><td><code>GITHUB_STEP_SUMMARY</code></td><td>Markdown shown on the run page</td><td>Show actionable results without asking readers to search console logs.</td></tr></tbody></table></div>
+<h3>Choose the event</h3>
+<div class="table-wrap"><table><thead><tr><th>Event</th><th>When it runs</th><th>Important detail</th></tr></thead><tbody>
+<tr><td><code>push</code></td><td>Commits or tags pushed to this repository</td><td>Filter by branch or tags. A push in project A does not trigger project B’s push workflow.</td></tr>
+<tr><td><code>pull_request</code></td><td>A proposed change opens or updates</td><td>Use read-only checks for untrusted contributions.</td></tr>
+<tr><td><code>workflow_dispatch</code></td><td>A person or an authorized API caller starts a run</td><td>The workflow must exist on the default branch.</td></tr>
+<tr><td><code>schedule</code></td><td>The default branch reaches a scheduled time</td><td>Runs can be delayed. A JSON file can tell a job to skip work after it starts.</td></tr>
+<tr><td><code>repository_dispatch</code></td><td>An authenticated API call sends a custom event</td><td>The destination needs its own listener on the default branch. Protect the calling credential.</td></tr></tbody></table></div>
+<h3>What if the trigger is a Git tag?</h3>
+<p>To run a release check when a version tag is pushed, replace the example’s entire <code>on</code> block with the following filter. It matches tags such as <code>v1.2.0</code>. A local tag must reach GitHub before GitHub can see the push.</p>
+<div class="code"><pre>on:
+  push:
+    tags:
+      - 'v*'</pre></div>
+<p>For centralized processing, a separate project can poll for a specific tag with <code>GET /repos/OWNER/REPO/git/ref/tags/NAME</code>. Record a processed request once and verify who authorized it. If the owner already selects projects through an App installation, a scheduled inventory check can discover them without a tag.</p>
+<h3>Pass work between jobs</h3>
+<p>Jobs can run in parallel. Add <code>needs: inspect</code> to make a second job wait. Map a step output to a job output for small values. Transfer files between hosted runners with artifacts. Use a cache for reusable dependencies that the build can regenerate.</p>
+<p>In the run view, open the first failing step for its exit code. Download artifacts for retained files. A Markdown report committed to a private repository is easy to revisit, but deleting the file later leaves earlier versions in Git history.</p>
+<div class="note"><strong>Watch for a missing second run</strong>Most events created with the built-in GITHUB_TOKEN do not start another workflow. For example, a bot commit may not trigger a push deployment. A deploy job in the same workflow can depend on a successful build.</div>
+<details><summary>Why did a scheduled job run after I set enabled to false in JSON?</summary><p>GitHub reads the YAML trigger first. The running job can then load JSON and decide whether to do any work. Disable the workflow itself to stop the scheduled checks.</p></details>
+<h3>Explore the GitHub documentation</h3>
+<p><a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows">Events and filters</a> · <a href="https://docs.github.com/en/actions/concepts/security/github_token">Built-in token</a> · <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax">Workflow syntax</a></p>
+</section>
+<nav class="pager" aria-label="Previous and next"><a class="prev" href="github.html"><small>← Previous</small>GitHub essentials</a><a class="next" href="github-apps.html"><small>Next →</small>GitHub Apps</a></nav>
+  <footer>
+    Built as a learning reference. Official docs: <a href="https://git-scm.com/docs">git-scm.com/docs</a> · Free book: <a href="https://git-scm.com/book">Pro Git</a> · Run <code>git help &lt;command&gt;</code> for any command.
+  </footer>
+</main>
+</div>
+
+<script src="assets/site.js"></script>
+<script src="assets/search-index.js"></script>
+<script src="assets/search.js"></script>
+</body>
+</html>

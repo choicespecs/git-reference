@@ -263,3 +263,16 @@ footer { border-top: 1px solid var(--border); padding-top: 24px; color: var(--mu
 .search-results .none{padding:10px 14px;opacity:.7}
 @media (max-width:640px){.pager{grid-template-columns:1fr}.pager a.next{grid-column:1}}
 code,kbd,pre,samp{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+
+/* GitHub lessons */
+.github-lesson { overflow-wrap: anywhere; }
+.github-lesson details, .access-lab {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  margin: 22px 0; padding: 16px; min-width: 0;
+}
+.github-lesson summary, .access-lab legend { font-weight: 600; }
+.github-lesson summary, .access-lab label { cursor: pointer; }
+.access-lab label { display: block; padding: 6px 0; }
+.access-lab input { accent-color: var(--accent); margin-right: 6px; }
+.access-lab output { display: block; padding: 14px; margin: 12px 0; background: var(--accent-soft); border-radius: 6px; }
+.access-lab button { font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); padding: 6px 12px; border-radius: 6px; cursor: pointer; }

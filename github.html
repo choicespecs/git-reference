@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub essentials — Git Reference</title>
+<meta name="description" content="Find your way around a hosted repository, follow a pull request and publish a project with GitHub Pages.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Toggle navigation">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+  <a class="brand" href="index.html">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#e5532d"/><circle cx="11" cy="9" r="3" fill="#fff"/><circle cx="11" cy="23" r="3" fill="#fff"/><circle cx="22" cy="14" r="3" fill="#fff"/><path d="M11 12v8M22 17c0 4-5 4-8.5 5" stroke="#fff" stroke-width="2" fill="none"/></svg>
+    <span>Git Reference</span>
+  </a>
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="search" type="search" placeholder="Search commands… (e.g. rebase, undo, stash)" autocomplete="off">
+    <kbd>/</kbd>
+  </div>
+  <div class="spacer"></div>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle theme">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
+</header>
+
+<div class="layout" id="top">
+<nav class="side" id="nav">
+  <h4>Foundations</h4>
+  <a href="mental-model.html">Mental model</a>
+  <a href="setup.html">Setup &amp; config</a>
+  <a href="starting.html">Starting a repo</a>
+  <h4>Everyday</h4>
+  <a href="snapshots.html">Staging &amp; committing</a>
+  <a href="inspecting.html">Inspecting history</a>
+  <a href="branching.html">Branching</a>
+  <a href="merging.html">Merging &amp; rebasing</a>
+  <a href="remotes.html">Remotes &amp; collaboration</a>
+  <h4>Recovery</h4>
+  <a href="undoing.html">Undoing things</a>
+  <a href="stash.html">Stashing</a>
+  <a href="reflog.html">Reflog: the safety net</a>
+  <h4>Power tools</h4>
+  <a href="rewriting.html">Rewriting history</a>
+  <a href="cherry.html">Cherry-pick &amp; patches</a>
+  <a href="bisect.html">Bisect</a>
+  <a href="worktree.html">Worktrees</a>
+  <a href="tags.html">Tags &amp; releases</a>
+  <a href="submodules.html">Submodules &amp; sparse</a>
+  <a href="hooks.html">Hooks</a>
+  <h4>Troubleshooting</h4>
+  <a href="troubleshooting.html">Common problems</a>
+  <a href="debugging.html">Debugging Git itself</a>
+  <h4>Reference</h4>
+  <a href="ignore.html">.gitignore</a>
+  <a href="refs.html">Revision syntax</a>
+  <a href="workflows.html">Workflows</a>
+  <a href="cheatsheet.html">Cheat sheet</a>
+  <h4>GitHub</h4>
+  <a aria-current="page" class="active" href="github.html">GitHub essentials</a>
+  <a href="github-actions.html">GitHub Actions</a>
+  <a href="github-apps.html">GitHub Apps</a>
+  <a href="github-security.html">Permissions and security</a>
+  <a href="github-automation.html">Automation case study</a>
+</nav>
+
+<main>
+<div class="crumbs"><a href="index.html">Git Reference</a> / <a href="index.html#github-guides">GitHub</a> / GitHub essentials</div>
+<section id="github" class="github-lesson">
+<h2><span class="num">25</span>GitHub essentials</h2>
+<p class="lead">Find your way around a hosted repository, follow a pull request and publish a project with GitHub Pages.</p>
+<p>Imagine a small website called <code>river-guide</code>. Git keeps its files and commit history. GitHub hosts a copy and adds reviews, permissions, automation and hosting. Cloning the project brings down Git history. The review discussion, repository settings and Actions secrets stay on GitHub.</p>
+<h3>Where do I click?</h3>
+<div class="table-wrap"><table><thead><tr><th>Repository area</th><th>Use it for</th><th>Try this</th></tr></thead><tbody>
+<tr><td>Code</td><td>Files, branches, tags and commit history</td><td>Open a file and choose History to find its last change.</td></tr>
+<tr><td>About</td><td>Description, project URL and topics</td><td>Use the gear to add a topic if you administer the project.</td></tr>
+<tr><td>Issues</td><td>Tasks, bug reports and feature requests</td><td>Define what success looks like before writing code.</td></tr>
+<tr><td>Pull requests</td><td>Proposed changes and reviews</td><td>Inspect Files changed and Checks before merging.</td></tr>
+<tr><td>Actions</td><td>Workflow runs, jobs and artifacts</td><td>Open a run, choose a job and expand a step.</td></tr>
+<tr><td>Security</td><td>Alerts and vulnerability reporting</td><td>Review the affected package or finding privately.</td></tr>
+<tr><td>Settings</td><td>Access, rules, Pages and automation</td><td>Look for Rules, Actions, and Secrets and variables. Visibility depends on your role.</td></tr></tbody></table></div>
+<h3>Which Settings page do I need?</h3>
+<p>Use the profile menu for account security, passkeys, personal access tokens and installed Apps. Under Developer settings, a registered App’s owner manages its permissions and keys. Use the repository’s own Settings tab for collaborators, branch rules, Pages and workflow secrets. If the tab is missing, check your role and the repository owner.</p>
+<h3>Follow a change through the browser</h3>
+<p>In a disposable repository, open <code>README.md</code> and click the pencil. Edit the title and choose <b>Commit changes</b>. Select the option to create a new branch and propose a pull request. Compare the base branch <code>main</code> with your working branch. Review the diff, check the automated results and merge when the repository rules permit it.</p>
+<p>A commit captures the edit. The pull request collects discussion and checks around it. A merge updates the base branch. Deployment is a separate action that can follow the merge. See <a href="workflows.html">branching workflows</a> and <a href="remotes.html">remotes</a> for the Git side.</p>
+<h3>Four labels that do different jobs</h3>
+<div class="table-wrap"><table><thead><tr><th>Object</th><th>Example</th><th>What it identifies</th></tr></thead><tbody>
+<tr><td>Branch</td><td><code>main</code></td><td>A movable reference to a commit.</td></tr>
+<tr><td><a href="tags.html">Git tag</a></td><td><code>v1.2.0</code></td><td>A named point in Git history. A tag push can trigger a workflow in that repository.</td></tr>
+<tr><td>Release</td><td>River Guide 1.2</td><td>A GitHub publication attached to a tag, with notes and optional downloads.</td></tr>
+<tr><td>Topic</td><td><code>learning-reference</code></td><td>Repository metadata for discovery and categorization. It grants no permissions.</td></tr></tbody></table></div>
+<h3>Publish the website</h3>
+<p>For a plain HTML project, put <code>index.html</code> at the repository root. In <b>Settings → Pages → Build and deployment</b>, choose <b>Deploy from a branch</b>, select <code>main</code> and <code>/(root)</code>, then save. Check the Pages deployment in Actions. A project site usually lives under <code>https://OWNER.github.io/river-guide/</code>. Relative links like <code>assets/style.css</code> keep the project prefix.</p>
+<p>For a site that needs a build, choose GitHub Actions as the source. A build job generates static files and uploads a Pages artifact. A deployment job publishes it with Pages write and ID token write permissions. Keep deployment separate from untrusted pull request checks.</p>
+<div class="note"><strong>A useful portfolio pattern</strong>A scheduled job can read public metadata, convert topics into project categories and build a static JSON file. Compare the result with the last build before deploying. A stored key in browser JavaScript would be visible to visitors, so keep API credentials on the runner.</div>
+<details><summary>If I change a topic, does my website update immediately?</summary><p>Only if something reads that change and republishes the site. A scheduled build sees it on its next successful run. Changing metadata does not push a Git commit.</p></details>
+<h3>Explore the GitHub documentation</h3>
+<p><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site">Pages publishing sources</a> · <a href="https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/classifying-your-repository-with-topics">Repository topics</a></p>
+</section>
+<nav class="pager" aria-label="Previous and next"><a class="prev" href="cheatsheet.html"><small>← Previous</small>Cheat sheet</a><a class="next" href="github-actions.html"><small>Next →</small>GitHub Actions</a></nav>
+  <footer>
+    Built as a learning reference. Official docs: <a href="https://git-scm.com/docs">git-scm.com/docs</a> · Free book: <a href="https://git-scm.com/book">Pro Git</a> · Run <code>git help &lt;command&gt;</code> for any command.
+  </footer>
+</main>
+</div>
+
+<script src="assets/site.js"></script>
+<script src="assets/search-index.js"></script>
+<script src="assets/search.js"></script>
+</body>
+</html>
